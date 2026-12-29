@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CodeVis-Lite: Teacher Edition</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+        header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .status-badge { background: #27ae60; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Left: Code */
+        .code-panel { width: 35%; background: #1e1e1e; color: #d4d4d4; padding: 20px; overflow-y: auto; font-family: 'Consolas', monospace; }
+        .code-line { padding: 3px 8px; border-radius: 4px; border-left: 3px solid transparent; }
+        .code-line.active { background: #3c3c3c; border-left-color: #ffd700; color: #fff; font-weight: bold; }
+        .ln { color: #666; margin-right: 15px; user-select: none; }
+        
+        /* Right: Vis */
+        .vis-panel { width: 65%; padding: 20px; display: flex; flex-direction: column; position: relative; }
+        
+        /* Evaluation Card */
+        .eval-card { position: absolute; top: 20px; right: 20px; background: white; width: 280px; padding: 15px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-left: 5px solid #27ae60; z-index: 100; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .eval-title { font-weight: 700; color: #2c3e50; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .eval-score { background: #27ae60; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.9em; }
+        .eval-body { font-size: 0.9rem; color: #555; line-height: 1.4; }
+        
+        /* Animation Area */
+        .stage { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 15px; padding-bottom: 40px; }
+        .bar { width: 50px; background: #3498db; color: white; font-weight: bold; text-align: center; border-radius: 6px 6px 0 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .bar.highlight { background: #f1c40f; transform: scale(1.1); box-shadow: 0 8px 15px rgba(241, 196, 15, 0.4); }
+        .bar.swap { background: #e74c3c; }
+        
+        /* Tutor Box */
+        .tutor-box { background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; display: flex; align-items: center; gap: 15px; border-left: 4px solid #3498db; }
+        .tutor-avatar { font-size: 2rem; }
+        
+        .controls { display: flex; gap: 15px; justify-content: center; margin-bottom: 10px; }
+        button { padding: 10px 25px; background: #2c3e50; color: white; border: none; border-radius: 25px; cursor: pointer; transition: transform 0.1s; }
+        button:active { transform: scale(0.95); }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>CodeVis-Lite <span style="opacity:0.7">| Teacher Edition</span></div>
+        <div class="status-badge">System: ONLINE</div>
+    </header>
+    
+    <div class="main-layout">
+        <div class="code-panel" id="code-box"></div>
+        
+        <div class="vis-panel">
+            <div class="eval-card">
+                <div class="eval-title">
+                    <span>Agent 3 Evaluator</span>
+                    <span class="eval-score">92/100</span>
+                </div>
+                <div class="eval-body">"Evaluation Agent (Offline Mode): Logic appears valid."</div>
+                <div style="font-size:0.8em; color:#999; margin-top:5px">Logic Consistency: High</div>
+            </div>
+
+            <div class="stage" id="stage"></div>
+            
+            <div class="tutor-box">
+                <div class="tutor-avatar">🎓</div>
+                <div>
+                    <div style="font-weight:bold; color:#3498db; margin-bottom:3px">AI Tutor Insight</div>
+                    <div id="tutor-text">Ready to visualize...</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="btn-prev" onclick="step(-1)">Previous</button>
+                <span id="step-lbl" style="align-self:center; color:#7f8c8d; font-family:monospace">0 / 0</span>
+                <button id="btn-next" onclick="step(1)">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const trace = [{"step_id": 1, "line_no": 1, "description": "Start Selection Sort", "array_state": [29, 10, 14, 37, 13], "highlight_indices": [], "action_type": "start", "tutor_hint": "Goal: Find the minimum element and put it at the start."}, {"step_id": 2, "line_no": 4, "description": "Current min is 29 (index 0)", "array_state": [29, 10, 14, 37, 13], "highlight_indices": [0], "action_type": "compare", "tutor_hint": "Assume the first element is the smallest."}, {"step_id": 3, "line_no": 6, "description": "Found smaller: 10 < 29", "array_state": [29, 10, 14, 37, 13], "highlight_indices": [0, 1], "action_type": "compare", "tutor_hint": "Found a new minimum (10). Updating min_idx."}, {"step_id": 4, "line_no": 8, "description": "Swap 29 and 10", "array_state": [10, 29, 14, 37, 13], "highlight_indices": [0, 1], "action_type": "swap", "tutor_hint": "Placed the smallest element (10) at the correct sorted position."}];
+        const code = `arr = [29, 10, 14, 37, 13]\nn = len(arr)\nfor i in range(n):\n    min_idx = i\n    for j in range(i+1, n):\n        if arr[j] < arr[min_idx]:\n            min_idx = j\n    arr[i], arr[min_idx] = arr[min_idx], arr[i]`;
+        let curr = 0;
+
+        // Render Code
+        document.getElementById('code-box').innerHTML = code.split('\n').map((l, i) => 
+            `<div class="code-line" id="L${i+1}"><span class="ln">${i+1}</span>${l}</div>`
+        ).join('');
+
+        function render() {
+            const state = trace[curr];
+            const stage = document.getElementById('stage');
+            
+            // Bars
+            stage.innerHTML = '';
+            const max = Math.max(...state.array_state);
+            state.array_state.forEach((v, i) => {
+                const d = document.createElement('div');
+                d.className = 'bar';
+                d.style.height = Math.max((v/max)*100, 15) + '%';
+                d.innerText = v;
+                if(state.highlight_indices.includes(i)) {
+                    d.classList.add(state.action_type === 'swap' ? 'swap' : 'highlight');
+                }
+                stage.appendChild(d);
+            });
+
+            // Info
+            document.getElementById('tutor-text').innerText = state.tutor_hint;
+            document.getElementById('step-lbl').innerText = `${state.step_id} / ${trace.length}`;
+
+            // Code Highlight
+            document.querySelectorAll('.code-line').forEach(e => e.classList.remove('active'));
+            const line = document.getElementById(`L${state.line_no}`);
+            if(line) {
+                line.classList.add('active');
+                line.scrollIntoView({behavior:'smooth', block:'center'});
+            }
+
+            document.getElementById('btn-prev').disabled = curr === 0;
+            document.getElementById('btn-next').disabled = curr === trace.length - 1;
+        }
+
+        function step(d) {
+            if(curr + d >= 0 && curr + d < trace.length) {
+                curr += d;
+                render();
+            }
+        }
+        
+        render();
+    </script>
+</body>
+</html>

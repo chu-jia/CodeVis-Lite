@@ -1,0 +1,7 @@
+
+        [
+          {"step_id": 1, "line_no": 1, "description": "Start", "array_state": [64, 34, 25, 12, 22, 11, 90], "highlight_indices": [], "action_type": "start", "tutor_hint": "Initialization"},
+          {"step_id": 2, "line_no": 4, "description": "Compare 64 and 34", "array_state": [64, 34, 25, 12, 22, 11, 90], "highlight_indices": [0,1], "action_type": "compare", "tutor_hint": "Comparing first two elements"},
+          {"step_id": 3, "line_no": 6, "description": "Swap 64 and 34", "array_state": [34, 64, 25, 12, 22, 11, 90], "highlight_indices": [0,1], "action_type": "swap", "tutor_hint": "Swapping because 64 > 34"}
+        ]
+        
